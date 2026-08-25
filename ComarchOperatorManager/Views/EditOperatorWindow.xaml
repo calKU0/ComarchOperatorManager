@@ -1,0 +1,157 @@
+<Window x:Class="ComarchOperatorManager.Views.EditOperatorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ComarchOperatorManager.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:EditOperatorViewModel}"
+        Title="Edycja operatora"
+        Width="640"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource UiFont}"
+        Background="{StaticResource Surface}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource AccentSurface}" Padding="24,18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CaptionText}"
+                           Foreground="{StaticResource Accent}"
+                           Text="{Binding OperatorCaption}" />
+                <TextBlock Style="{StaticResource TitleText}"
+                           Foreground="{StaticResource Accent}"
+                           Margin="0,2,0,0"
+                           Text="{Binding FullName}" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="24,20,24,4">
+            <Border Margin="0,0,0,16"
+                    Padding="12,9"
+                    CornerRadius="6"
+                    Background="{StaticResource WarningSurface}"
+                    Visibility="{Binding ArchiveNotice, Converter={StaticResource TextToVisibility}}">
+                <TextBlock Style="{StaticResource BodyText}"
+                           Foreground="{StaticResource Warning}"
+                           TextWrapping="Wrap"
+                           Text="{Binding ArchiveNotice}" />
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Identyfikator" />
+                    <TextBox x:Name="AcronymField"
+                             Style="{StaticResource TextField}"
+                             CharacterCasing="Upper"
+                             MaxLength="8"
+                             Text="{Binding Acronym, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Nowe hasło" />
+                    <Grid>
+                        <TextBox Style="{StaticResource TextField}"
+                                 MaxLength="{Binding MaxPasswordLength}"
+                                 Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="zostaw puste, aby nie zmieniać"
+                                   Style="{StaticResource BodyText}"
+                                   Foreground="{StaticResource TextMuted}"
+                                   Margin="11,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding Password, Converter={StaticResource EmptyTextToVisibility}}" />
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,6" Text="E-mail" />
+            <TextBox Style="{StaticResource TextField}"
+                     MaxLength="255"
+                     IsEnabled="{Binding CanEditEmail}"
+                     Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- ============ employee link ============ -->
+            <Border Margin="0,18,0,0"
+                    Padding="14,12"
+                    CornerRadius="8"
+                    Background="{StaticResource SurfaceMuted}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Karta pracownika" />
+                        <TextBlock Style="{StaticResource BodyText}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="19"
+                                   Text="{Binding EmployeeStatus}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource SecondaryButton}"
+                            VerticalAlignment="Center"
+                            Content="Zmień pracownika"
+                            Command="{Binding PickEmployeeCommand}" />
+                </Grid>
+            </Border>
+
+            <Border Margin="0,16,0,0"
+                    Padding="12,9"
+                    CornerRadius="6"
+                    Background="{StaticResource DangerSurface}"
+                    Visibility="{Binding Error, Converter={StaticResource TextToVisibility}}">
+                <TextBlock Style="{StaticResource BodyText}"
+                           Foreground="{StaticResource Danger}"
+                           TextWrapping="Wrap"
+                           Text="{Binding Error}" />
+            </Border>
+        </StackPanel>
+
+        <Border Grid.Row="2"
+                Margin="0,20,0,0"
+                Background="{StaticResource SurfaceMuted}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="24,14">
+            <Grid>
+                <Button Style="{StaticResource SecondaryButton}"
+                        HorizontalAlignment="Left"
+                        Content="{Binding ArchiveButtonText}"
+                        Command="{Binding ToggleArchiveCommand}" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButton}"
+                            MinWidth="104"
+                            Margin="0,0,10,0"
+                            Content="Anuluj"
+                            IsCancel="True"
+                            Click="Cancel_Click" />
+                    <Button Style="{StaticResource PrimaryButton}"
+                            MinWidth="150"
+                            Content="Zapisz zmiany"
+                            IsDefault="True"
+                            Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

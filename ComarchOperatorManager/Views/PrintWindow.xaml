@@ -1,0 +1,150 @@
+<Window x:Class="ComarchOperatorManager.Views.PrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ComarchOperatorManager.ViewModels"
+        xmlns:views="clr-namespace:ComarchOperatorManager.Views"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:PrintViewModel}"
+        Title="Wydruk identyfikatora"
+        Width="820"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource UiFont}"
+        Background="{StaticResource Surface}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource AccentSurface}" Padding="24,18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CaptionText}"
+                           Foreground="{StaticResource Accent}"
+                           Text="{Binding OperatorCaption}" />
+                <TextBlock Style="{StaticResource TitleText}"
+                           Foreground="{StaticResource Accent}"
+                           Margin="0,2,0,0">
+                    <Run Text="Identyfikator" />
+                    <Run Text="{Binding Acronym, Mode=OneWay}" />
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="24,20,24,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ print settings ============ -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Drukarka" />
+                <ComboBox Style="{StaticResource Dropdown}"
+                          ItemsSource="{Binding Printers}"
+                          SelectedItem="{Binding SelectedPrinter}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,14,0,4" Text="Liczba kopii" />
+                <TextBox Style="{StaticResource TextField}"
+                         Width="90"
+                         HorizontalAlignment="Left"
+                         MaxLength="2"
+                         Text="{Binding Copies, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Border Margin="0,14,0,0"
+                        Padding="12,9"
+                        CornerRadius="6"
+                        Background="{StaticResource SuccessSurface}"
+                        Visibility="{Binding Info, Converter={StaticResource TextToVisibility}}">
+                    <TextBlock Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource Success}"
+                               TextWrapping="Wrap"
+                               Text="{Binding Info}" />
+                </Border>
+
+                <Border Margin="0,10,0,0"
+                        Padding="12,9"
+                        CornerRadius="6"
+                        Background="{StaticResource DangerSurface}"
+                        Visibility="{Binding Error, Converter={StaticResource TextToVisibility}}">
+                    <TextBlock Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource Danger}"
+                               TextWrapping="Wrap"
+                               Text="{Binding Error}" />
+                </Border>
+            </StackPanel>
+
+            <!-- ============ label preview ============ -->
+            <StackPanel Grid.Column="2" Width="380">
+                <TextBlock Style="{StaticResource FieldLabel}">
+                    <Run Text="Podgląd etykiety" />
+                    <Run Text="·" />
+                    <Run Text="{Binding LabelCaption, Mode=OneWay}" />
+                </TextBlock>
+
+                <Border Background="{StaticResource SurfaceMuted}"
+                        BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="20"
+                        MinHeight="220">
+                    <Grid>
+                        <Border Background="White"
+                                BorderBrush="{StaticResource BorderStrong}"
+                                BorderThickness="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding Badge, Converter={StaticResource ObjectToVisibility}}">
+                            <views:BadgeView DataContext="{Binding Badge}">
+                                <views:BadgeView.LayoutTransform>
+                                    <ScaleTransform ScaleX="1.45" ScaleY="1.45" />
+                                </views:BadgeView.LayoutTransform>
+                            </views:BadgeView>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource CaptionText}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Text="Brak danych do wydruku."
+                                   Visibility="{Binding Badge, Converter={StaticResource ObjectToVisibility}, ConverterParameter=invert}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Margin="0,20,0,0"
+                Background="{StaticResource SurfaceMuted}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="24,14">
+            <Grid>
+                <TextBlock Style="{StaticResource CaptionText}"
+                           VerticalAlignment="Center"
+                           Text="{Binding FullName}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButton}"
+                            MinWidth="104"
+                            Margin="0,0,10,0"
+                            Content="Zamknij"
+                            IsCancel="True"
+                            Click="Close_Click" />
+                    <Button Style="{StaticResource PrimaryButton}"
+                            MinWidth="150"
+                            Content="Drukuj"
+                            IsDefault="True"
+                            Command="{Binding PrintCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

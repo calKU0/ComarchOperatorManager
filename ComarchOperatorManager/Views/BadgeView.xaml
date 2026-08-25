@@ -1,0 +1,53 @@
+<UserControl x:Class="ComarchOperatorManager.Views.BadgeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:printing="clr-namespace:ComarchOperatorManager.Printing"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance printing:BadgeModel}"
+             Width="{Binding Layout.Width}"
+             Height="{Binding Layout.Height}"
+             FontFamily="Segoe UI"
+             Foreground="Black"
+             Background="White"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True">
+
+    <!-- Every measurement comes from BadgeLayout, which is worked out for the label size in
+         appsettings.json. Nothing here is scaled afterwards: the QR keeps its square shape
+         whatever the proportions of the label, and the text column takes the rest. -->
+    <Grid Background="White">
+        <Grid Margin="{Binding Layout.Padding}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Margin="{Binding Layout.TextMargin}">
+                <TextBlock Text="{Binding Acronym}"
+                           FontSize="{Binding Layout.AcronymFontSize}"
+                           FontWeight="Bold"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+
+                <TextBlock Text="{Binding FullName}"
+                           FontSize="{Binding Layout.NameFontSize}"
+                           MaxHeight="{Binding Layout.NameMaxHeight}"
+                           Margin="0,2,0,0"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <Image Grid.Column="1"
+                   Source="{Binding Qr}"
+                   Width="{Binding Layout.QrSide}"
+                   Height="{Binding Layout.QrSide}"
+                   Stretch="Uniform"
+                   RenderOptions.EdgeMode="Aliased" />
+        </Grid>
+    </Grid>
+</UserControl>

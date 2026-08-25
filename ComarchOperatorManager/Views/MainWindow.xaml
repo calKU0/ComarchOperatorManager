@@ -1,0 +1,209 @@
+<Window x:Class="ComarchOperatorManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ComarchOperatorManager.ViewModels"
+        xmlns:views="clr-namespace:ComarchOperatorManager.Views"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}"
+        Title="Comarch Operator Manager"
+        Icon="pack://application:,,,/ComarchOperatorManager;component/Assets/app.ico"
+        Width="1240" Height="720"
+        MinWidth="1080" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}"
+        Background="{StaticResource AppBackground}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===================== header ===================== -->
+        <Border Grid.Row="0" Background="{StaticResource HeaderSurface}" Padding="24,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Image Source="pack://application:,,,/ComarchOperatorManager;component/Assets/app.ico"
+                           Width="34" Height="34"
+                           VerticalAlignment="Center" />
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Comarch Operator Manager"
+                                   Foreground="White"
+                                   FontSize="16"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ConnectionCaption}"
+                                   Foreground="{StaticResource HeaderMuted}"
+                                   FontSize="11.5"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding LabelCaption}"
+                           Foreground="{StaticResource HeaderMuted}"
+                           FontSize="12"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- ===================== toolbar ===================== -->
+        <Border Grid.Row="1"
+                Background="{StaticResource Surface}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="0,0,0,1"
+                Padding="24,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0" Width="290">
+                    <TextBox Style="{StaticResource TextField}"
+                             Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged, Delay=150}" />
+                    <TextBlock Text="Szukaj: akronim, nazwisko, e-mail..."
+                               Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource TextMuted}"
+                               Margin="11,0,0,0"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding Filter, Converter={StaticResource EmptyTextToVisibility}}" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <ComboBox Style="{StaticResource Dropdown}"
+                              Width="190"
+                              ItemsSource="{Binding Branches}"
+                              SelectedItem="{Binding SelectedBranch}" />
+                    <CheckBox Style="{StaticResource CheckBoxField}"
+                              Margin="16,0,0,0"
+                              Content="Pokaż zarchiwizowanych"
+                              IsChecked="{Binding ShowArchived}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Content="Odśwież"
+                            Command="{Binding RefreshCommand}" />
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Margin="10,0,0,0"
+                            Content="Edytuj"
+                            Command="{Binding EditCommand}" />
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Margin="10,0,0,0"
+                            Content="Drukuj"
+                            Command="{Binding PrintCommand}" />
+                    <Button Style="{StaticResource PrimaryButton}"
+                            Margin="10,0,0,0"
+                            Content="Nowy operator"
+                            Command="{Binding NewOperatorCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===================== operator list ===================== -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="24,18,24,12" Padding="0">
+            <DataGrid Style="{StaticResource Table}"
+                      BorderThickness="0"
+                      views:CornerClip.Radius="9"
+                      ItemsSource="{Binding Operators}"
+                      SelectedItem="{Binding Selected}"
+                      MouseDoubleClick="Table_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Akronim" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Acronym}"
+                                               Style="{StaticResource BodyText}"
+                                               VerticalAlignment="Center"
+                                               FontWeight="SemiBold" />
+                                    <Border Style="{StaticResource Badge}"
+                                            Margin="8,0,0,0"
+                                            Background="{StaticResource WarningSurface}"
+                                            ToolTip="Operator zarchiwizowany"
+                                            Visibility="{Binding IsArchived, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="arch."
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Warning}" />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="Imię i nazwisko"
+                                        Binding="{Binding FullName}"
+                                        ElementStyle="{StaticResource ColumnText}"
+                                        Width="1.4*" />
+
+                    <DataGridTextColumn Header="Centrum"
+                                        Binding="{Binding Branch}"
+                                        ElementStyle="{StaticResource ColumnText}"
+                                        Width="130" />
+
+                    <DataGridTemplateColumn Header="Pracownik" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Border Style="{StaticResource Badge}"
+                                            Background="{StaticResource SuccessSurface}"
+                                            ToolTip="{Binding EmployeeFullName}"
+                                            Visibility="{Binding HasEmployee, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="przypisany"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Success}" />
+                                    </Border>
+                                    <Border Style="{StaticResource Badge}"
+                                            Background="{StaticResource WarningSurface}"
+                                            Visibility="{Binding HasEmployee, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                                        <TextBlock Text="brak"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Warning}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="E-mail"
+                                        Binding="{Binding EmployeeEmail}"
+                                        ElementStyle="{StaticResource ColumnText}"
+                                        Width="1.3*" />
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- ===================== status bar ===================== -->
+        <Border Grid.Row="3"
+                Background="{StaticResource Surface}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="0,1,0,0"
+                Padding="24,10">
+            <Grid>
+                <TextBlock Style="{StaticResource CaptionText}"
+                           Text="{Binding Status}"
+                           VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource CaptionText}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Text="Podwójne kliknięcie wiersza otwiera wydruk identyfikatora." />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
